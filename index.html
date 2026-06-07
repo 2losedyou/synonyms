@@ -3,227 +3,389 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Поиск синонимов</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..0,700;1,300..1,700&display=swap" rel="stylesheet">
-
+    <title>Словарь синонимов</title>
     <style>
-        body {
+        /* Базовые стили и сброс настроек */
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            background: radial-gradient(circle at center, #1e1e24 0%, #101014 100%);
-            color: #dcdcdc;
-            font-family: 'Montserrat', sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #141414;
+            color: #ffffff;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            overflow-x: hidden;
         }
 
-        /* Объемный скругленный 3D-контейнер по центру */
-        .center-container {
-            background: linear-gradient(145deg, #232329, #1a1a1f);
+        /* Общие стили для карточек-контейнеров */
+        .container-card {
+            background-color: #1e1e1e;
             width: 100%;
-            max-width: 600px;
-            padding: 45px;
-            box-sizing: border-box;
+            max-width: 550px;
+            padding: 40px;
             border-radius: 24px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 
-                        inset 0 1px 2px rgba(255, 255, 255, 0.1);
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
 
-        h1 {
-            font-size: 2.2rem;
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 25px;
             font-weight: 700;
-            margin-top: 0;
-            margin-bottom: 30px;
-            color: #ffffff;
-            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
             letter-spacing: -0.5px;
         }
 
-        .search-block {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
+        h1 { font-size: 24pt; }
+        h2 { font-size: 22pt; margin-bottom: 20px; }
 
-        /* Мягкое вдавленное поле ввода */
-        .input-field {
-            flex: 1;
-            background-color: #16161a;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+        /* Кнопки */
+        .btn-prime {
+            display: block;
+            width: 200px;
+            margin: 30px auto 0 auto;
+            background-color: #007acc;
             color: #ffffff;
-            padding: 14px 22px;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1.1rem;
-            border-radius: 16px;
-            outline: none;
-            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.5);
-            transition: all 0.3s ease;
-        }
-
-        .input-field:focus {
-            border-color: #007acc;
-            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 122, 204, 0.3);
-        }
-
-        /* Выпуклая 3D-кнопка */
-        .btn-search {
-            background: linear-gradient(145deg, #008be6, #0066aa);
-            color: white;
             border: none;
-            padding: 14px 28px;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1rem;
+            padding: 15px 20px;
+            font-size: 12pt;
             font-weight: 600;
             border-radius: 16px;
             cursor: pointer;
-            box-shadow: 0 6px 14px rgba(0, 122, 204, 0.4), 0 2px 0 #005599;
-            transition: all 0.15s ease;
+            transition: background-color 0.2s, transform 0.1s;
+            text-align: center;
+        }
+
+        .btn-prime:hover {
+            background-color: #0062a3;
+        }
+
+        .btn-prime:active {
+            transform: scale(0.98);
+        }
+
+        /* --- СТИЛИ СТАРТОВОГО ЭКРАНА --- */
+        .instruction-box {
+            background-color: #1c1c1c;
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-top: 15px;
+        }
+
+        .instruction-box h3 {
+            font-size: 12pt;
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .instruction-box ul {
+            list-style-type: none;
+        }
+
+        .instruction-box li {
+            font-size: 11.5pt;
+            color: #cccccc;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .instruction-box li::before {
+            content: "•";
+            color: #007acc;
+            font-size: 16pt;
+            position: absolute;
+            left: 0;
+            top: -2px;
+        }
+
+        .instruction-box li:last-child {
+            margin-bottom: 0;
+        }
+
+        /* --- СТИЛИ ОСНОВНОГО ЭКРАНА ПОИСКА --- */
+        #mainScreen {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .input-container {
+            flex: 1;
+            background-color: #1c1c1c;
+            border-radius: 16px;
+            padding: 0 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+        }
+
+        .input-container input {
+            width: 100%;
+            background: transparent;
+            border: none;
             outline: none;
+            color: #ffffff;
+            font-size: 12pt;
+            height: 50px;
+        }
+
+        .btn-search {
+            background-color: #007acc;
+            color: white;
+            border: none;
+            padding: 0 25px;
+            font-size: 11pt;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            height: 50px;
         }
 
         .btn-search:hover {
-            background: linear-gradient(145deg, #1cb0ff, #007acc);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(0, 122, 204, 0.5), 0 2px 0 #005599;
+            background-color: #0062a3;
         }
 
-        /* Эффект физического продавливания */
-        .btn-search:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 4px rgba(0, 122, 204, 0.2), 0 0px 0 #005599;
-        }
-
-        .btn-search:disabled {
-            background: #444446;
-            box-shadow: none;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        /* Окно результатов с глубокой внутренней тенью и эстетичными отступами */
+        /* Поле вывода результатов (Аналог RichTextBox) */
         .result-output {
-            background-color: #141417;
-            border-radius: 20px;
-            padding: 30px;
-            min-height: 250px;
-            max-height: 400px;
+            background-color: #1c1c1c;
+            border-radius: 16px;
+            padding: 20px;
+            min-height: 300px;
+            max-height: 450px;
             overflow-y: auto;
-            text-align: left;
-            white-space: pre-wrap;
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1.05rem;
-            line-height: 1.7;
-            box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 12pt;
+            line-height: 1.6;
+            color: #e0e0e0;
+            border: 1px solid rgba(255, 255, 255, 0.03);
         }
 
-        .res-word { color: #ffffff; font-weight: 700; font-size: 1.4rem; text-shadow: 0 2px 4px rgba(0,0,0,0.4); }
-        .res-title-syn { color: #569cd6; font-weight: 700; display: block; margin-top: 12px; margin-bottom: 4px; }
-        .res-title-sim { color: #4ec9b4; font-weight: 700; display: block; margin-top: 12px; margin-bottom: 4px; }
-        .res-list { color: #c8c8c8; font-weight: 400; }
-        .res-error { color: #ca6464; font-style: italic; }
-        .res-loading { color: #888888; font-style: italic; }
+        /* Форматирование текста внутри результатов */
+        .res-title {
+            font-size: 14pt;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .res-section-title {
+            font-size: 11pt;
+            font-weight: bold;
+            color: #808080;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .res-synonyms {
+            color: #007acc;
+            margin-bottom: 15px;
+        }
+
+        .res-similars {
+            color: #00b4d8;
+            margin-bottom: 15px;
+        }
+
+        .res-empty {
+            color: #808080;
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
 
-    <div class="center-container">
-        <h1>Поиск синонимов</h1>
+    <div id="welcomeScreen" class="container-card">
+        <h1>Словарь синонимов</h1>
+        <div class="instruction-box">
+            <h3>Как работать со словарем:</h3>
+            <ul>
+                <li>Нажмите кнопку ниже для старта поисковой системы.</li>
+                <li>Введите нужное вам слово в текстовую строку.</li>
+                <li>Приложение автоматически подберет синонимы и сходные выражения из базы данных.</li>
+            </ul>
+        </div>
+        <button class="btn-prime" onclick="startApp()">Начать работу</button>
+    </div>
 
-        <div class="search-block">
-            <input type="text" id="wordInput" class="input-field" placeholder="Введите слово..." disabled>
-            <button id="searchBtn" class="btn-search" disabled>Найти</button>
+    <div id="mainScreen" class="container-card">
+        <h2>Поиск синонимов</h2>
+        
+        <div class="search-row">
+            <div class="input-container">
+                <input type="text" id="txtWordInput" placeholder="Введите слово..." autocomplete="off">
+            </div>
+            <button class="btn-search" onclick="executeSearch()">Найти</button>
         </div>
 
-        <div id="resultOutput" class="result-output"><span class="res-loading">Загрузка базы данных словаря... Подождите несколько секунд.</span></div>
+        <div id="txtResultOutput" class="result-output"></div>
     </div>
 
     <script>
-        let wordList = [];
-        const wordInput = document.getElementById('wordInput');
-        const searchBtn = document.getElementById('searchBtn');
-        const resultOutput = document.getElementById('resultOutput');
+        // Глобальный массив для хранения словаря
+        let dictionary = [];
 
-        // Фоновый запрос к файлу словаря на сервере
-        fetch('dictionary (1).json')
-            .then(response => {
-                if (!response.ok) throw new Error('База данных отсутствует');
-                return response.json();
-            })
-            .then(parsedData => {
-                wordList = parsedData.wordlist || [];
-                if (wordList.length > 0) {
-                    wordInput.disabled = false;
-                    searchBtn.disabled = false;
-                    resultOutput.innerHTML = "Словарь готов к работе. Введите слово в поле выше.";
-                    wordInput.focus();
-                } else {
-                    resultOutput.innerHTML = "<span class='res-error'>Ошибка: Список слов пуст.</span>";
+        // 1. Асинхронная загрузка и умный парсинг базы данных JSON
+        async function loadDictionaryData() {
+            try {
+                const response = await fetch('dictionary (1).json');
+                if (!response.ok) {
+                    throw new Error(`Не удалось загрузить файл JSON (Статус: ${response.status})`);
                 }
-            })
-            .catch(err => {
-                resultOutput.innerHTML = `<span class='res-error'>Не удалось загрузить базу данных. Убедитесь, что файл 'dictionary (1).json' лежит на сервере в одной папке с 'index.html'.</span>`;
-            });
+                
+                const jsonContent = await response.json();
 
-        function executeSearch() {
-            const searchWord = wordInput.value.trim();
-            if (!searchWord) return;
-
-            const foundItem = wordList.find(w => w.name && w.name.trim().toLowerCase() === searchWord.toLowerCase());
-
-            if (foundItem) {
-                resultOutput.innerHTML = `<span class='res-word'>Слово: ${foundItem.name}</span><br><br>`;
-                const uniqueWords = new Set();
-
-                // 1. СИНОНИМЫ
-                const filteredSynonyms = [];
-                if (foundItem.synonyms) {
-                    foundItem.synonyms.forEach(syn => {
-                        const cleanSyn = syn.trim();
-                        if (cleanSyn.toLowerCase() !== searchWord.toLowerCase() && !uniqueWords.has(cleanSyn.toLowerCase())) {
-                            uniqueWords.add(cleanSyn.toLowerCase());
-                            filteredSynonyms.push(cleanSyn);
+                // Проверяем структуру: если это объект { ... }, ищем внутри первый массив данных
+                if (jsonContent && typeof jsonContent === 'object' && !Array.isArray(jsonContent)) {
+                    let foundArray = null;
+                    for (let key in jsonContent) {
+                        if (Array.isArray(jsonContent[key])) {
+                            foundArray = jsonContent[key];
+                            break;
                         }
-                    });
+                    }
+                    if (foundArray) {
+                        dictionary = foundArray;
+                    } else {
+                        showError("Внутри JSON-объекта не найден массив слов.");
+                    }
+                } else if (Array.isArray(jsonContent)) {
+                    // Если файл изначально является простым массивом [ ... ]
+                    dictionary = jsonContent;
                 }
-                if (filteredSynonyms.length > 0) {
-                    resultOutput.innerHTML += `<span class='res-title-syn'>Синонимы:</span>`;
-                    resultOutput.innerHTML += `<span class='res-list'>${filteredSynonyms.join(', ')}</span><br>`;
-                }
-
-                // 2. СХОДНЫЕ ВЫРАЖЕНИЯ (без дублирования из синонимов)
-                const filteredSimilars = [];
-                if (foundItem.similars) {
-                    foundItem.similars.forEach(sim => {
-                        const cleanSim = sim.trim();
-                        if (cleanSim.toLowerCase() !== searchWord.toLowerCase() && !uniqueWords.has(cleanSim.toLowerCase())) {
-                            uniqueWords.add(cleanSim.toLowerCase());
-                            filteredSimilars.push(cleanSim);
-                        }
-                    });
-                }
-                if (filteredSimilars.length > 0) {
-                    resultOutput.innerHTML += `<span class='res-title-sim'>Сходные выражения:</span>`;
-                    resultOutput.innerHTML += `<span class='res-list'>${filteredSimilars.join(', ')}</span>`;
-                }
-
-                if (filteredSynonyms.length === 0 && filteredSimilars.length === 0) {
-                    resultOutput.innerHTML = `<span class='res-error'>Для слова "${searchWord}" не найдено уникальных синонимов.</span>`;
-                }
-            } else {
-                resultOutput.innerHTML = `<span class='res-error'>Слово "${searchWord}" не найдено в словаре.</span>`;
+                console.log(`База данных успешно загружена. Элементов: ${dictionary.length}`);
+            } catch (error) {
+                console.error(error);
+                showError(`Ошибка загрузки базы данных: убедитесь, что файл 'dictionary (1).json' лежит в той же папке, что и этот HTML-файл.\n\nДетали: ${error.message}`);
             }
         }
 
-        searchBtn.addEventListener('click', executeSearch);
-        wordInput.addEventListener('keydown', function(e) { if (e.key === 'Enter') executeSearch(); });
+        // Вызов загрузки при старте страницы
+        loadDictionaryData();
+
+        // 2. Переключение экранов
+        function startApp() {
+            const welcome = document.getElementById('welcomeScreen');
+            const main = document.getElementById('mainScreen');
+
+            welcome.style.opacity = '0';
+            welcome.style.transform = 'translateY(-20px)';
+            
+            setTimeout(() => {
+                welcome.style.display = 'none';
+                main.style.display = 'block';
+                
+                // Эффект плавного проявления основного экрана
+                setTimeout(() => {
+                    main.style.opacity = '1';
+                    main.style.transform = 'translateY(0)';
+                    document.getElementById('txtWordInput').focus();
+                }, 50);
+            }, 400);
+        }
+
+        // Обработка нажатия Enter в поле ввода
+        document.getElementById('txtWordInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                executeSearch();
+            }
+        });
+
+        // 3. Выполнение поиска синонимов
+        function executeSearch() {
+            const inputField = document.getElementById('txtWordInput');
+            const outputDiv = document.getElementById('txtResultOutput');
+            
+            const query = inputField.value.trim().toLowerCase();
+            outputDiv.innerHTML = ''; // Очистка RichTextBox (вывода)
+
+            if (!query) return;
+
+            // Поиск записи в словаре
+            const foundRecord = dictionary.find(item => item.name && item.name.toLowerCase() === query);
+
+            // Если слова вообще нет в базе данных
+            if (!foundRecord) {
+                outputDiv.innerHTML = `<span class="res-empty">Слово "${inputField.value}" в словаре не найдено.</span>`;
+                return;
+            }
+
+            let uniqueWords = new Set();
+            let synonymsList = [];
+            let similarsList = [];
+
+            // Фильтрация и сбор синонимов
+            if (foundRecord.synonyms && Array.isArray(foundRecord.synonyms)) {
+                foundRecord.synonyms.forEach(syn => {
+                    let clean = syn.trim();
+                    if (clean.toLowerCase() !== foundRecord.name.toLowerCase() && !uniqueWords.has(clean.toLowerCase())) {
+                        uniqueWords.add(clean.toLowerCase());
+                        synonymsList.push(clean);
+                    }
+                });
+            }
+
+            // Фильтрация и сбор сходных выражений
+            if (foundRecord.similars && Array.isArray(foundRecord.similars)) {
+                foundRecord.similars.forEach(sim => {
+                    let clean = sim.trim();
+                    if (clean.toLowerCase() !== foundRecord.name.toLowerCase() && !uniqueWords.has(clean.toLowerCase())) {
+                        uniqueWords.add(clean.toLowerCase());
+                        similarsList.push(clean);
+                    }
+                });
+            }
+
+            // Выводим главный заголовок найденного слова
+            let htmlResult = `<span class="res-title">Результаты для: "${foundRecord.name}"</span>`;
+
+            // ПРОВЕРКА: Если слово найдено, но массивы синонимов и сходных выражений пусты
+            if (synonymsList.length === 0 && similarsList.length === 0) {
+                htmlResult += `<span class="res-empty">К этому слову нет точных синонимов и совпадений.</span>`;
+                outputDiv.innerHTML = htmlResult;
+                return;
+            }
+
+            // Вывод синонимов (если они есть)
+            if (synonymsList.length > 0) {
+                htmlResult += `<div class="res-section-title">Синонимы:</div>`;
+                htmlResult += `<div class="res-synonyms">${synonymsList.join(', ')}</div>`;
+            }
+
+            // Вывод сходных выражений (если они есть)
+            if (similarsList.length > 0) {
+                htmlResult += `<div class="res-section-title">Сходные выражения:</div>`;
+                htmlResult += `<div class="res-similars">${similarsList.join(', ')}</div>`;
+            }
+
+            outputDiv.innerHTML = htmlResult;
+        }
+
+        function showError(message) {
+            const outputDiv = document.getElementById('txtResultOutput');
+            if(outputDiv) {
+                outputDiv.innerHTML = `<span style="color: #ff4a4a; font-weight: bold;">${message}</span>`;
+            } else {
+                alert(message);
+            }
+        }
     </script>
 </body>
 </html>
